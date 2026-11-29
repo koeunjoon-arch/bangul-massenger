@@ -345,7 +345,7 @@ async function firebaseBackend(cfg){
     async ensureProfile(name){const r=F.doc(db,'users',me.uid),s=await F.getDoc(r);if(!s.exists()){await F.setDoc(r,{name,photo:null,at:F.serverTimestamp()});return true}return false},
     listenUser(uid,cb){return F.onSnapshot(F.doc(db,'users',uid),s=>cb(s.exists()?s.data():null),()=>cb(null))},
     saveProfile(p){return F.setDoc(F.doc(db,'users',me.uid),{...p,at:F.serverTimestamp()},{merge:true})},
-    listenRooms(cb){return F.onSnapshot(F.query(F.collection(db,'rooms'),F.where('members','array-contains',me.uid)),s=>cb(s.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return{id:d.id,members:x.members||[],code:x.code,last:x.last?{text:x.last.text,from:x.last.from,at:ms(x.last.at)}:null,at:ms(x.createdAt)}})),e=>{console.warn(e);toast('대화방을 불러오지 못했어요')})},
+    listenRooms(cb){return F.onSnapshot(F.query(F.collection(db,'rooms'),F.where('members','array-contains',me.uid)),s=>cb(s.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return{id:d.id,members:x.members||[],code:x.code,last:x.last?{text:x.last.text,from:x.last.from,at:ms(x.last.at)}:null,at:ms(x.createdAt)}})),e=>{console.warn(e);toast('대화방을 불러오지 못했어요 ('+(e.code||'')+')')})},
     async createInvite(){
       const code=mkCode(),r=F.doc(F.collection(db,'rooms'));
       await F.setDoc(r,{members:[me.uid],code,createdBy:me.uid,createdAt:F.serverTimestamp()});
@@ -807,7 +807,7 @@ function renderRooms(){
 const invSheet=$('#invSheet'),joinSheet=$('#joinSheet');let invRoom=null;
 const inviteLink=code=>location.origin+location.pathname+'?join='+code+(B.demo?'&demo':'');
 function openInvite(room){invRoom=room.id;$('#invCode').textContent=room.code;$('#invLink').textContent=inviteLink(room.code);invSheet.hidden=false}
-$('#inviteBtn').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{openInvite(await B.createInvite().then(x=>({id:x.roomId,code:x.code})))}catch(err){console.warn(err);toast('초대 코드를 만들지 못했어요')}b.disabled=false};
+$('#inviteBtn').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{openInvite(await B.createInvite().then(x=>({id:x.roomId,code:x.code})))}catch(err){console.warn(err);toast('초대 코드를 만들지 못했어요 ('+(err.code||err.message||'')+')')}b.disabled=false};
 $('#invCopy').onclick=async()=>{try{await navigator.clipboard.writeText(inviteLink($('#invCode').textContent));toast('링크를 복사했어요')}catch(e){toast('복사가 안 돼요. 코드를 직접 알려주세요')}};
 $('#invShare').onclick=async()=>{const code=$('#invCode').textContent,url=inviteLink(code);if(navigator.share){try{await navigator.share({title:'방울',text:'방울에서 같이 얘기하자! 초대 코드: '+code,url})}catch(e){}}else $('#invCopy').click()};
 $('#invClose').onclick=()=>{invSheet.hidden=true;invRoom=null};
