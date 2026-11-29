@@ -129,9 +129,9 @@ body.kbback #z-them{overflow:visible}
 .composer{display:flex;align-items:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg2);position:relative}
 /* 키보드가 올라와 있을 땐(입력 중) 홈 바 여백을 빼서 입력창을 키보드에 붙임 */
 .composer:focus-within{padding-bottom:6px}
-.composer input[type=text]{flex:1;height:44px;border:1px solid var(--line);border-radius:22px;padding:0 16px;background:var(--field);font-size:17px;outline:none;transition:border-color .2s}
-.composer input[type=text]:focus-visible{outline:none;border-color:var(--coral)}
-.composer input::placeholder{color:var(--mute)}
+.composer textarea{flex:1;height:44px;resize:none;overflow:hidden;line-height:24px;border:1px solid var(--line);border-radius:22px;padding:9px 16px;background:var(--field);font-size:17px;outline:none;transition:border-color .2s}
+.composer textarea:focus-visible{outline:none;border-color:var(--coral)}
+.composer textarea::placeholder{color:var(--mute)}
 .send{background:var(--coral)!important;color:#fff}
 .emojis{position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);background:var(--them);border-radius:22px;box-shadow:0 10px 30px var(--sh);padding:10px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;z-index:20;animation:pop .3s both}
 .emojis button{height:42px;border:0;background:none;font-size:26px;border-radius:12px;cursor:pointer}
@@ -263,13 +263,13 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
     </div>
   </section>
   </div>
-  <form class="composer" id="form" autocomplete="off">
+  <div class="composer" id="form">
     <div class="emojis" id="emojis" hidden></div>
     <button type="button" class="ib" id="emoBtn" aria-label="이모티콘"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg></button>
     <button type="button" class="ib" id="photoBtn" aria-label="사진 보내기"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-5 4 4 2-2 5 4"/></svg></button>
-    <input type="text" id="msg" maxlength="300" placeholder=" 메시지 보내기" aria-label="메시지">
+    <textarea id="msg" rows="1" maxlength="300" placeholder=" 메시지 보내기" aria-label="메시지" autocomplete="off" autocorrect="on" enterkeyhint="send" data-form-type="other" data-lpignore="true"></textarea>
     <button type="button" class="ib send" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-  </form>
+  </div>
   </section>
 </div>
 
@@ -324,6 +324,7 @@ const preview=m=>m.type==='text'?m.text:m.type==='emoji'?m.emoji:'사진';
 const initial=n=>[...(n||'').trim()][0]||'?';
 const EMO=['😊','🥰','😂','🥹','😴','😮','👍','👋','🙏','🎉','✨','💛','🔥','🍜','☕','🍰','🌙','☀️','🌧️','🐶','🐱','🌸','🎂','💤'];
 const PH=48;
+const READ_DELAY=30000;   // 읽은 뒤 방울이 사라지기까지 기다리는 시간 (30초)
 let tT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tT);tT=setTimeout(()=>el.hidden=true,2400)}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id)}
 
@@ -631,7 +632,7 @@ function closeRoom(silent){
 function onState(st){
   const p=st[PARTNER]||{};
   if(!stateReady){stateReady=true;myRead=(st[ME.uid]||{}).lastRead||0;stateDone&&stateDone()}
-  if((p.lastRead||0)>partnerRead){partnerRead=p.lastRead;if(ready)markRead('me',partnerRead);updateUnreadMarks()}
+  if((p.lastRead||0)>partnerRead){partnerRead=p.lastRead;const up=partnerRead;if(ready)setTimeout(()=>markRead('me',up),READ_DELAY);updateUnreadMarks()}
   const typing=!!p.typing;S.them.zone.querySelector('.typing').hidden=!typing;ltyp.hidden=!typing;if(typing)logScroll();
 }
 function onMessages(list){
@@ -660,7 +661,7 @@ function showBubble(m,rec,sound,room){
     else if(m.type==='emoji')el=await bubbleMedia(side,{emoji:m.emoji},sound);
     else{if(m.expireAt&&m.expireAt<=Date.now())return;const d=await B.getPhoto(room,m.photoId);if(!d||ROOM!==room)return;el=await bubbleMedia(side,{img:d},sound)}
     el._ts=rec.at;rec.els.push(el);
-    if(side==='me'&&rec.at<=partnerRead)markRead('me',partnerRead);
+    if(side==='me'&&rec.at<=partnerRead){const up=partnerRead;setTimeout(()=>markRead('me',up),READ_DELAY)}
   };
   side==='me'?whenZoneReady(run):run();
 }
@@ -668,7 +669,9 @@ function showBubble(m,rec,sound,room){
 function iRead(){
   if(!ROOM||document.hidden)return;
   if(lastPartnerAt>myRead){myRead=lastPartnerAt;B.setState(ROOM,{read:true})}
-  const t=S.them;if(t.stack.some(b=>!b._read)||(t.ms&&!t.ms._read)){clearTimeout(iT);iT=setTimeout(()=>markRead('them'),900)}
+  /* 읽은 방울은 30초 뒤에 사라짐 — 타자 칠 때마다 타이머가 다시 시작되지 않게 한 번만 예약 */
+  const t=S.them,todo=[...t.stack,t.ms].filter(b=>b&&!b._read&&!b._sched);
+  if(todo.length){todo.forEach(b=>b._sched=true);const up=Math.max(...todo.map(b=>b._ts||0));setTimeout(()=>markRead('them',up),READ_DELAY)}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTyping();else if(page===1)iRead()});
 
@@ -779,7 +782,8 @@ function doSend(){
   if(body.classList.contains('kb')){clearTimeout(kbT);dismissKb();kbOff()}else if(document.activeElement===msg&&touch)dismissKb();
   sendMsg({type:'text',text:v});
 }
-$('#form').onsubmit=e=>{e.preventDefault();doSend()};
+/* 엔터로 보내기 (한글 조합 중 엔터는 무시) */
+msg.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();doSend()}});
 const sendBtn=$('.send');
 sendBtn.addEventListener('pointerdown',e=>{e.preventDefault();doSend()});
 sendBtn.addEventListener('click',e=>{if(e.detail===0)doSend()});
