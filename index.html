@@ -597,7 +597,32 @@ function ac(){
   if(!unlocked){try{const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);unlocked=true}catch(e){}}
   return AC;
 }
-['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,ac,true));
+/* 아이폰은 무음 스위치가 켜져 있으면 Web Audio 소리를 막음 → 소리를 미리 WAV로 만들어 <audio>로 재생 */
+function wavURL(gen,dur){
+  const sr=44100,n=Math.floor(sr*dur),d=new Float32Array(n);gen(d,sr);
+  const buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+function tone(d,sr,t0,f0,f1,dur,vol,wob){
+  let ph=0;const st=Math.floor(t0*sr),en=Math.min(d.length,st+Math.floor((dur+.08)*sr));
+  for(let i=st;i<en;i++){const t=(i-st)/sr,k=Math.min(1,t/dur);let f=f0*Math.pow(f1/f0,k);if(wob)f+=35*Math.sin(2*Math.PI*22*t);ph+=2*Math.PI*f/sr;
+    const env=t<.008?t/.008:Math.exp(-(t-.008)/(dur*.33));d[i]+=Math.sin(ph)*env*vol}
+}
+const POP_DEF=[
+  [[0,320,640,.08,.55]],
+  [[0,560,300,.1,.5]],
+  [[0,380,560,.05,.45],[.06,460,680,.05,.35]],
+  [[0,300,600,.12,.5,1]],
+  [[0,350,520,.09,.5]]
+];
+const POP_URL=[1,.62].map(g=>POP_DEF.map(parts=>wavURL((d,sr)=>parts.forEach(([t0,f0,f1,du,vo,wb])=>tone(d,sr,t0,f0,f1,du,vo*g,wb)),.32)));
+const SILENT=wavURL(()=>{},.05);
+const pool=[0,1,2].map(()=>{const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');return a});let poolI=0,poolUnlocked=false;
+function unlockAudio(){if(poolUnlocked)return;poolUnlocked=true;pool.forEach(a=>{a.src=SILENT;const p=a.play();if(p)p.then(()=>a.pause()).catch(()=>{poolUnlocked=false})})}
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,true));
 function blip(t,type,f0,f1,dur,vol,wob){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);if(wob){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=22;lg.gain.value=35;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+dur+.1)}g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.06);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.1)}
 function noise(t,dur,vol){const n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1200;f.Q.value=1.3;g.gain.value=vol;s.connect(f).connect(g).connect(master);s.start(t)}
 const POPS=[
@@ -608,10 +633,10 @@ const POPS=[
   t=>blip(t,'sine',350,520,.09,.45)
 ];
 function playPop(soft){
-  if(!soundOn)return;const a=ac();if(!a)return;
-  let i;do{i=Math.floor(Math.random()*POPS.length)}while(i===lastPop);lastPop=i;
-  const go=()=>{try{master.gain.value=soft?.5:.75;POPS[i](a.currentTime+.01)}catch(e){}};
-  a.state==='running'?go():a.resume().then(go).catch(()=>{});
+  if(!soundOn||document.hidden)return;
+  let i;do{i=Math.floor(Math.random()*POP_DEF.length)}while(i===lastPop);lastPop=i;
+  const a=pool[poolI++%pool.length];
+  try{a.pause();a.src=POP_URL[soft?1:0][i];a.currentTime=0;const p=a.play();if(p)p.catch(()=>{})}catch(e){}
 }
 $('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').setAttribute('aria-pressed',soundOn);$('#snd').setAttribute('aria-label',soundOn?'효과음 끄기':'효과음 켜기');$('#wave').style.display=soundOn?'':'none'};
 
