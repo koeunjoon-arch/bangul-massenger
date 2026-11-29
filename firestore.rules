@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// 방울 메신저 보안 규칙
+// - 로그인한 사람만 사용
+// - 대화방 내용(메시지·사진·읽음 상태)은 그 방의 두 사람만 읽고 쓸 수 있음
+// - 초대 코드로는 아직 한 명만 있는 방에 "자기 자신"만 추가할 수 있음
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // 프로필: 누구나(로그인한 사람) 읽기, 본인만 쓰기
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // 초대 코드: 코드를 아는 사람은 읽기 가능, 만든 사람만 만들고 지우기
+    match /invites/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid;
+      allow delete: if signedIn() && resource.data.createdBy == request.auth.uid;
+    }
+
+    match /rooms/{roomId} {
+      function isMember() { return signedIn() && request.auth.uid in resource.data.members; }
+
+      allow read: if isMember();
+      allow create: if signedIn() && request.resource.data.members == [request.auth.uid]
+                    && request.resource.data.createdBy == request.auth.uid;
+      allow update: if isMember()
+        // 초대받은 사람: 한 명만 있는 방에 자기 자신만 추가
+        || (signedIn()
+            && resource.data.members.size() == 1
+            && request.resource.data.members == resource.data.members.concat([request.auth.uid])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']));
+
+      // 메시지·사진·읽음/입력 중 상태
+      match /{sub=**} {
+        allow read, write: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.members;
+      }
+    }
+  }
+}
