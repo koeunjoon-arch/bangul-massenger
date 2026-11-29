@@ -508,7 +508,6 @@ const S={
   me:{name:'나',photo:null,px:.73,py:.52,ta:188,stack:[],last:0,ms:null}
 };
 for(const k of ['them','me']){const z=S[k];z.key=k;z.zone=$('#z-'+k);z.pw=z.zone.querySelector('.pw');z.pf=z.zone.querySelector('.pf');z.nm=z.zone.querySelector('.pname');z.ts=z.zone.querySelector('.slot.text');z.st=z.ts.querySelector('.stack');z.dt=[...z.zone.querySelectorAll('.dot.t')];z.dm=[...z.zone.querySelectorAll('.dot.m')];z.px0=z.px;z.py0=z.py}
-for(const z of [S.them,S.me])for(let i=0;i<7;i++){const a=document.createElement('i'),sz=R(8,30);a.className='amb';a.style.cssText=`width:${sz}px;height:${sz}px;left:${R(2,95)}%;animation-duration:${R(14,28)}s;animation-delay:${-R(0,28)}s;--sway:${R(-34,34)}px`;z.zone.prepend(a)}
 function avInto(el,p){el.textContent='';if(p&&p.photo){const im=new Image();im.src=p.photo;im.alt='';el.append(im)}else el.textContent=initial(p&&p.name)}
 function renderProfile(z){
   avInto(z.pf,z);z.nm.textContent=z.name;
