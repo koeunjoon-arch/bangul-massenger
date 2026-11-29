@@ -226,6 +226,7 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
     <h1>방울</h1>
     <p>읽으면 방울처럼 사라지는 친구 메신저</p>
     <button class="btn big light" id="loginBtn">Google로 계속하기</button>
+    <button class="btn big ghost" id="guestBtn" style="margin-top:10px">Google 없이 이름만으로 시작</button>
     <p class="err" id="loginErr"></p>
   </section>
 
@@ -336,10 +337,12 @@ async function firebaseBackend(cfg){
   const ms=t=>t&&t.toMillis?t.toMillis():(t||0);
   const photoCache=new Map();let me=null;
   return{
-    onAuth(cb){A.getRedirectResult(auth).catch(e=>console.warn(e));A.onAuthStateChanged(auth,u=>{me=u;cb(u?{uid:u.uid,name:u.displayName||'나'}:null)})},
-    async signIn(){const p=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,p)}catch(e){if(/popup|operation-not-supported/.test(e.code||''))await A.signInWithRedirect(auth,p);else throw e}},
+    onAuth(cb){A.getRedirectResult(auth).catch(e=>showLoginErr(e));A.onAuthStateChanged(auth,u=>{me=u;cb(u?{uid:u.uid,name:u.displayName||'친구',guest:u.isAnonymous}:null)})},
+    /* 다른 주소(github.io)에서는 리다이렉트 방식이 브라우저 보안 때문에 실패하므로 팝업만 사용 */
+    signIn(){const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return A.signInWithPopup(auth,p)},
+    signInGuest(){return A.signInAnonymously(auth)},
     signOut(){return A.signOut(auth)},
-    async ensureProfile(name){const r=F.doc(db,'users',me.uid),s=await F.getDoc(r);if(!s.exists())await F.setDoc(r,{name,photo:null,at:F.serverTimestamp()})},
+    async ensureProfile(name){const r=F.doc(db,'users',me.uid),s=await F.getDoc(r);if(!s.exists()){await F.setDoc(r,{name,photo:null,at:F.serverTimestamp()});return true}return false},
     listenUser(uid,cb){return F.onSnapshot(F.doc(db,'users',uid),s=>cb(s.exists()?s.data():null),()=>cb(null))},
     saveProfile(p){return F.setDoc(F.doc(db,'users',me.uid),{...p,at:F.serverTimestamp()},{merge:true})},
     listenRooms(cb){return F.onSnapshot(F.query(F.collection(db,'rooms'),F.where('members','array-contains',me.uid)),s=>cb(s.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return{id:d.id,members:x.members||[],code:x.code,last:x.last?{text:x.last.text,from:x.last.from,at:ms(x.last.at)}:null,at:ms(x.createdAt)}})),e=>{console.warn(e);toast('대화방을 불러오지 못했어요')})},
@@ -832,13 +835,14 @@ async function onUser(u){
   appSubs.forEach(f=>{try{f()}catch(e){}});appSubs=[];peers.clear();
   if(!u){ME=null;closeRoom(true);show('scr-login');return}
   ME=u;S.me.name=u.name;
-  try{await B.ensureProfile(u.name)}catch(e){console.warn(e)}
+  let isNew=false;try{isNew=await B.ensureProfile(u.name)}catch(e){console.warn(e);toast('서버 연결 오류: '+(e.code||e.message||''))}
   let mk='';appSubs.push(B.listenUser(u.uid,d=>{const k=JSON.stringify(d);if(k===mk)return;mk=k;S.me.name=d?.name||u.name;S.me.photo=d?.photo||null;renderProfile(S.me)}));
   appSubs.push(B.listenRooms(rooms=>{
     ROOMS=rooms;if(!ROOM)renderRooms();
     if(invRoom&&!invSheet.hidden){const r=rooms.find(x=>x.id===invRoom);if(r&&r.members.length>1){invSheet.hidden=true;invRoom=null;openRoom(r)}}
   }));
   show('scr-rooms');renderRooms();
+  if(isNew&&u.guest){openSheet(S.me);toast('친구에게 보일 이름을 정해주세요')}
   let j=null;try{j=sessionStorage.getItem('bangul-join');sessionStorage.removeItem('bangul-join')}catch(e){}
   if(j)doJoin(j);
 }
@@ -846,12 +850,26 @@ async function boot(mode){
   show('scr-boot');
   try{B=mode==='demo'?mockBackend():await firebaseBackend(window.FIREBASE_CONFIG)}
   catch(e){console.warn(e);show('scr-setup');$('#setupErr').textContent='서버에 연결하지 못했어요. 설정값을 확인해주세요.';return}
-  $('#loginBtn').textContent=B.demo?'체험 계정으로 시작하기':'Google로 계속하기';$('#demoTag').hidden=!B.demo;
+  $('#loginBtn').textContent=B.demo?'체험 계정으로 시작하기':'Google로 계속하기';$('#demoTag').hidden=!B.demo;$('#guestBtn').hidden=!!B.demo;
   /* 카톡·인스타 같은 앱 안 브라우저에서는 구글이 로그인을 막음 → 안내 */
   if(!B.demo&&/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp/i.test(navigator.userAgent))$('#loginErr').textContent='앱 안 브라우저에서는 Google 로그인이 막혀요. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 눌러주세요.';
   B.onAuth(onUser);
 }
-$('#loginBtn').onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('#loginErr').textContent='';try{await B.signIn()}catch(err){console.warn(err);$('#loginErr').textContent='로그인하지 못했어요. 다시 시도해주세요.'}b.disabled=false};
+function showLoginErr(e){
+  const c=(e&&e.code)||'',M={
+    'auth/popup-blocked':'로그인 창이 막혔어요. 버튼을 한 번 더 눌러주세요.',
+    'auth/popup-closed-by-user':'로그인 창이 닫혔어요. 다시 시도해주세요.',
+    'auth/cancelled-popup-request':'',
+    'auth/unauthorized-domain':'이 주소가 Firebase 승인된 도메인에 없어요. Authentication → 설정 → 승인된 도메인에 '+location.hostname+' 를 추가해주세요.',
+    'auth/operation-not-allowed':'Firebase에서 이 로그인 방식이 꺼져 있어요. Authentication → 로그인 방법에서 켜주세요.',
+    'auth/admin-restricted-operation':'익명 로그인이 꺼져 있어요. Authentication → 로그인 방법 → 익명 → 사용 설정을 켜주세요.',
+    'auth/network-request-failed':'인터넷 연결을 확인해주세요.',
+    'auth/web-storage-unsupported':'이 브라우저에서는 로그인이 안 돼요. 사파리나 크롬으로 열어주세요.'
+  };
+  if(!c)return;$('#loginErr').textContent=(c in M?M[c]:'로그인 오류가 났어요')+(c in M&&M[c]===''?'':' ('+c+')');
+}
+$('#loginBtn').onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('#loginErr').textContent='';try{await B.signIn()}catch(err){console.warn(err);showLoginErr(err)}b.disabled=false};
+$('#guestBtn').onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('#loginErr').textContent='';try{await (B.signInGuest?B.signInGuest():B.signIn())}catch(err){console.warn(err);showLoginErr(err)}b.disabled=false};
 $('#demoBtn').onclick=()=>boot('demo');
 const cfg=window.FIREBASE_CONFIG||{};
 if(params.has('demo')||location.hash==='#demo')boot('demo');
