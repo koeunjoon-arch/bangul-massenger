@@ -471,7 +471,8 @@ async function firebaseBackend(cfg){
       return id;
     },
     leave(room){return F.updateDoc(F.doc(db,'rooms',room),{members:F.arrayRemove(me.uid),leftBy:me.uid})},
-    listenMessages(room,cb){return F.onSnapshot(F.query(F.collection(db,'rooms',room,'messages'),F.orderBy('createdAt'),F.limitToLast(300)),s=>cb(s.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return{id:d.id,from:x.from,type:x.type,text:x.text,emoji:x.emoji,photoId:x.photoId,expireAt:ms(x.expireAt),at:ms(x.createdAt)}})),e=>console.warn(e))},
+    listenMessages(room,cb){return F.onSnapshot(F.query(F.collection(db,'rooms',room,'messages'),F.orderBy('createdAt'),F.limitToLast(300)),s=>cb(s.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return{id:d.id,from:x.from,type:x.type,text:x.text,emoji:x.emoji,photoId:x.photoId,expireAt:ms(x.expireAt),at:ms(x.createdAt),deleted:!!x.deleted}})),e=>console.warn(e))},
+    unsend(room,id,photoId){const ops=[F.updateDoc(F.doc(db,'rooms',room,'messages',id),{deleted:true,text:F.deleteField(),emoji:F.deleteField()})];if(photoId)ops.push(F.deleteDoc(F.doc(db,'rooms',room,'photos',photoId)).catch(()=>{}));return Promise.all(ops)},
     send(room,m){
       const b=F.writeBatch(db),mref=F.doc(F.collection(db,'rooms',room,'messages')),data={from:me.uid,type:m.type,createdAt:F.serverTimestamp()};
       if(m.type==='text')data.text=m.text;
@@ -511,6 +512,7 @@ function mockBackend(){
     listenRooms(cb){return sub(()=>cb(Object.entries(D.rooms).filter(([,r])=>r.members.includes(me.uid)).map(([id,r])=>({id,members:r.members,code:r.code,leftBy:r.leftBy||null,last:r.last||null,at:r.at}))))},
     async createInvite(){const code=mkCode(),id='r'+Date.now().toString(36);D.rooms[id]={members:[me.uid],code,at:Date.now(),messages:[],state:{},photos:{}};D.invites[code]=id;save();return{roomId:id,code}},
     async join(code){const id=D.invites[code];if(!id)throw new Error('nocode');const r=D.rooms[id];if(!r.members.includes(me.uid)){if(r.members.length>=2)throw new Error('full');r.members.push(me.uid);save()}return id},
+    async unsend(room,id){const r=D.rooms[room],m=r?.messages.find(x=>x.id===id);if(!m)return;m.deleted=true;delete m.text;delete m.emoji;if(m.photoId)delete r.photos[m.photoId];save()},
     async leave(id){const r=D.rooms[id];if(!r)return;r.members=r.members.filter(x=>x!==me.uid);r.leftBy=me.uid;save()},
     listenMessages(room,cb){return sub(()=>cb((D.rooms[room]?.messages||[]).slice(-300)))},
     send(room,m){const r=D.rooms[room];if(!r)return;const now=Date.now(),x={id:'m'+now.toString(36)+Math.random().toString(36).slice(2,6),from:me.uid,type:m.type,at:now};
@@ -700,6 +702,7 @@ function logScroll(force){const near=logEl.scrollHeight-logEl.scrollTop-logEl.cl
 let HIDDEN=new Set(),MSGS=[];
 const hidKey=()=>'bangul-hidden-'+(ME?.uid||'')+'-'+ROOM;
 function loadHidden(){try{HIDDEN=new Set(JSON.parse(localStorage.getItem(hidKey()))||[])}catch(e){HIDDEN=new Set()}}
+const gone=m=>HIDDEN.has(m.id)||!!m.deleted;
 function saveHidden(){try{localStorage.setItem(hidKey(),JSON.stringify([...HIDDEN].slice(-2000)))}catch(e){}}
 function addLog(m){
   $('#lempty').hidden=true;
@@ -745,8 +748,12 @@ function openMenu(b,id){
   closeMenu();menuId=id;b.classList.add('held');
   menuEl=document.createElement('div');menuEl.className='lmenu';menuEl.setAttribute('role','menu');
   const del=document.createElement('button');del.setAttribute('role','menuitem');
-  del.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';del.append('삭제');
-  del.onclick=e=>{e.stopPropagation();const row=b.closest('.lrow');closeMenu();poofDelete(row,b,id)};
+  const rec=seen.get(id),mine=!!rec&&rec.m.from===ME.uid;
+  del.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';del.append(mine?'삭제':'내 화면에서 삭제');
+  del.onclick=e=>{e.stopPropagation();const row=b.closest('.lrow');closeMenu();
+    if(mine){rec.m.deleted=true;Promise.resolve(B.unsend(ROOM,id,rec.m.photoId)).catch(err=>{console.warn(err);toast('삭제하지 못했어요 ('+(err.code||'')+')')})}   // 내 메시지: 친구 화면에서도 지워짐
+    else{HIDDEN.add(id);saveHidden()}                                                                                                                          // 상대 메시지: 내 화면에서만
+    poofDelete(row,b,id)};
   menuEl.append(del);lwrap.append(menuEl);
   const r=b.getBoundingClientRect(),w=lwrap.getBoundingClientRect(),mw=menuEl.offsetWidth,mh=menuEl.offsetHeight;
   let x=r.left-w.left+r.width/2-mw/2,y=r.top-w.top-mh-8;
@@ -758,7 +765,7 @@ document.addEventListener('pointerdown',e=>{if(menuEl&&!e.target.closest('.lmenu
 logEl.addEventListener('scroll',()=>{if(menuEl)closeMenu()},{passive:true});
 /* 뽁! 터지듯 사라지고 줄이 접힌 다음, 기록을 다시 정리 */
 function poofDelete(row,b,id){
-  HIDDEN.add(id);saveHidden();
+  if(!row||row.classList.contains('dying'))return;row.classList.add('dying');
   const rec=seen.get(id);if(rec)rec.els.forEach(el=>{el._read=false;el._ts=0});if(rec&&rec.els.length){const side=rec.m.from===ME.uid?'me':'them';markRead(side,0)}
   const r=b.getBoundingClientRect(),w=lwrap.getBoundingClientRect();
   if(!REDUCED){for(let k=0;k<8;k++){const sp=document.createElement('i');sp.className='spark';const a=k/8*Math.PI*2,dd=R(26,44);sp.style.left=(r.left-w.left+r.width/2)+'px';sp.style.top=(r.top-w.top+r.height/2)+'px';sp.style.setProperty('--dx',Math.cos(a)*(r.width/2+dd)+'px');sp.style.setProperty('--dy',Math.sin(a)*(r.height/2+dd*.6)+'px');lwrap.append(sp);setTimeout(()=>sp.remove(),650)}}
@@ -766,10 +773,16 @@ function poofDelete(row,b,id){
   setTimeout(()=>{row.style.height=row.offsetHeight+'px';row.classList.add('fold');requestAnimationFrame(()=>{row.style.height='0px';row.style.marginTop='0px';row.style.opacity='0'})},300);
   setTimeout(rebuildLog,580);
 }
+/* 친구가 지운 메시지: 내 화면에서도 뽁 사라짐 */
+function remoteGone(id){
+  const row=[...lwrap.querySelectorAll('.lrow')].find(r=>r.dataset.id===id);
+  if(row)poofDelete(row,row.querySelector('.lb'),id);
+  else{const rec=seen.get(id);if(rec&&rec.els.length){rec.els.forEach(el=>{el._read=false;el._ts=0});markRead(rec.m.from===ME.uid?'me':'them',0)}}
+}
 function rebuildLog(){
   const top=logEl.scrollTop;lwrap.classList.add('still');
   lwrap.querySelectorAll('.lrow:not(#ltyp),.ldate').forEach(e=>e.remove());LOG.length=0;
-  for(const m of MSGS){if(HIDDEN.has(m.id))continue;const rec=seen.get(m.id);const it=addLog(m);if(rec)rec.item=it}
+  for(const m of MSGS){if(gone(m))continue;const rec=seen.get(m.id);const it=addLog(m);if(rec)rec.item=it}
   $('#lempty').hidden=LOG.length>0;updateUnreadMarks();logEl.scrollTop=top;
   requestAnimationFrame(()=>requestAnimationFrame(()=>lwrap.classList.remove('still')));
 }
@@ -827,17 +840,17 @@ function onMessages(list){
   const room=ROOM;
   for(const m of list){
     const ex=seen.get(m.id);
-    if(ex){if(m.at&&m.at!==ex.at){ex.at=m.at;ex.m.at=m.at;ex.els.forEach(e=>e._ts=m.at);if(ex.item)ex.item.at=m.at}continue}
+    if(ex){if(m.deleted&&!ex.m.deleted){ex.m.deleted=true;remoteGone(m.id)}if(m.at&&m.at!==ex.at){ex.at=m.at;ex.m.at=m.at;ex.els.forEach(e=>e._ts=m.at);if(ex.item)ex.item.at=m.at}continue}
     const rec={at:m.at,els:[],m};seen.set(m.id,rec);MSGS.push(m);
     if(m.from!==ME.uid)lastPartnerAt=Math.max(lastPartnerAt,m.at||0);
-    if(HIDDEN.has(m.id))continue;
+    if(gone(m))continue;
     rec.item=addLog(m);
     if(ready)showBubble(m,rec,true,room);
   }
   if(!ready){
     ready=true;
     const unreadP=list.filter(m=>m.from!==ME.uid&&(m.at||0)>myRead),unreadM=list.filter(m=>m.from===ME.uid&&(m.at||0)>partnerRead);
-    for(const arr of [unreadP,unreadM])for(const m of [...arr.filter(x=>x.type==='text'&&!HIDDEN.has(x.id)).slice(-3),...arr.filter(x=>x.type!=='text'&&!HIDDEN.has(x.id)).slice(-1)])showBubble(m,seen.get(m.id),false,room);
+    for(const arr of [unreadP,unreadM])for(const m of [...arr.filter(x=>x.type==='text'&&!gone(x)).slice(-3),...arr.filter(x=>x.type!=='text'&&!gone(x)).slice(-1)])showBubble(m,seen.get(m.id),false,room);
     updateUnreadMarks();logScroll(true);
   }
   if(page===1)iRead();
