@@ -334,14 +334,37 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
 @keyframes doze{0%,28%{transform:none}52%{transform:rotate(9deg) translateY(2px)}62%{transform:rotate(13deg) translateY(3px)}66%{transform:rotate(-4deg)}72%,100%{transform:none}}
 .camp .zz{animation:zz 6s ease-out infinite;opacity:0}
 @keyframes zz{0%,40%{opacity:0;transform:translate(0,4px)}52%{opacity:1}78%{opacity:0;transform:translate(-4px,-12px)}100%{opacity:0}}
-.camp .fox{cursor:pointer}
+.camp .pal{cursor:pointer}
 .camp .hop{transform-box:fill-box;transform-origin:50% 100%}
-.camp .fox.jump .hop{animation:chop .6s cubic-bezier(.3,1.4,.5,1)}
+.camp .pal.jump .hop{animation:chop .6s cubic-bezier(.3,1.4,.5,1)}
 @keyframes chop{30%{transform:translateY(-16px) scaleY(1.05)}62%{transform:translateY(0) scaleY(.92)}80%{transform:scaleY(1.03)}}
 .camp .fire{cursor:pointer;outline:none}
 .camp .fire.flare .fl{animation:flare .7s ease-out}
 @keyframes flare{30%{transform:scale(1.3,1.55)}}
 .camp .burst{animation:cspark 1s ease-out forwards}
+
+/* 곰: 불에 손 쬐기, 고개 까딱 / 토끼: 귀 쫑긋, 코 씰룩 */
+.camp .bear .head{transform-box:fill-box;transform-origin:50% 90%;animation:bhead 5.5s ease-in-out infinite}
+@keyframes bhead{0%,100%{transform:none}30%{transform:rotate(-5deg)}60%{transform:rotate(3deg)}}
+.camp .bear .arm{transform-box:fill-box;transform-origin:85% 10%;animation:warm 2.4s ease-in-out infinite}
+@keyframes warm{50%{transform:rotate(-9deg) translateX(-1px)}}
+.camp .bear .e1{transform-box:fill-box;transform-origin:center;animation:bear-ear 7s infinite}
+@keyframes bear-ear{0%,88%,96%,100%{transform:none}92%{transform:scale(1.25) translate(-1px,-1px)}}
+.camp .bear .body{animation-duration:4.2s}
+.camp .bunny .head{transform-box:fill-box;transform-origin:60% 90%;animation:bnod 4.8s ease-in-out infinite}
+@keyframes bnod{0%,60%,100%{transform:none}70%{transform:rotate(-8deg) translateY(1px)}80%{transform:rotate(-3deg)}}
+.camp .bunny .e1{transform-box:fill-box;transform-origin:50% 100%;animation:bear1 3.4s ease-in-out infinite}
+.camp .bunny .e2{transform-box:fill-box;transform-origin:50% 100%;animation:bear2 5.2s ease-in-out infinite}
+@keyframes bear1{0%,70%,100%{transform:none}78%{transform:rotate(-12deg)}86%{transform:rotate(4deg)}}
+@keyframes bear2{0%,40%,100%{transform:none}48%{transform:rotate(14deg)}56%{transform:rotate(-3deg)}}
+.camp .bunny .nose{transform-box:fill-box;transform-origin:center;animation:sniff 1.6s ease-in-out infinite}
+@keyframes sniff{0%,60%,100%{transform:none}68%{transform:scale(1.35,.8)}76%{transform:none}84%{transform:scale(1.3,.85)}}
+.camp .bunny .body{animation-duration:2.6s}
+.camp .bunny .eye{animation-duration:3.8s;animation-delay:-1.5s}
+.camp .bear .eye{animation-duration:5.4s;animation-delay:-2.4s}
+/* 불: 타닥타닥 더 살아 있게 */
+.camp .fire rect{animation:ember 1.4s ease-in-out infinite alternate}
+@keyframes ember{to{filter:brightness(1.35)}}
 @media (prefers-reduced-motion:reduce){.camp *{animation:none!important}}
 </style>
 </head>
@@ -375,12 +398,13 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
 
   <section class="screen" id="scr-rooms" hidden>
     <div class="rh"><h1>대화</h1><button class="meav" id="meBtn" aria-label="내 프로필"></button></div>
-    <div class="camp" id="camp" aria-label="모닥불 앞에서 쉬고 있는 여우와 북극여우">
+    <div class="camp" id="camp" aria-label="모닥불 앞에서 쉬고 있는 여우, 곰, 토끼">
 <svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMax meet" role="img" aria-hidden="true">
   <defs>
     <radialGradient id="cgGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb066" stop-opacity=".55"/><stop offset=".45" stop-color="#d97757" stop-opacity=".18"/><stop offset="1" stop-color="#d97757" stop-opacity="0"/></radialGradient>
     <radialGradient id="cgPool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff9a52" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a52" stop-opacity="0"/></radialGradient>
     <linearGradient id="cgRim" x1="0" x2="1"><stop offset="0" stop-color="#ffb066" stop-opacity="0"/><stop offset="1" stop-color="#ffb066" stop-opacity=".45"/></linearGradient>
+    <linearGradient id="cgRimL" x1="1" x2="0"><stop offset="0" stop-color="#ffb066" stop-opacity="0"/><stop offset="1" stop-color="#ffb066" stop-opacity=".5"/></linearGradient>
   </defs>
   <!-- 별 -->
   <g class="stars" fill="#f0eee6">
@@ -393,7 +417,7 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
   <circle class="glow" cx="180" cy="122" r="86" fill="url(#cgGlow)"/>
 
   <!-- 여우 (왼쪽, 불을 보고 있음) -->
-  <g class="fox red" transform="translate(58 34)">
+  <g class="pal fox red" transform="translate(50 34)">
     <g class="hop">
       <path class="tail" d="M36 116 C 14 120 -10 110 -12 92 C -14 78 -2 70 8 76 C 16 82 18 96 32 104 Z" fill="#d9733f"/>
       <path class="tailtip" d="M-12 92 C -14 78 -2 70 8 76 C 2 76 -6 82 -6 92 Z" fill="#f6efe6"/>
@@ -420,31 +444,49 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
     </g>
   </g>
 
-  <!-- 북극여우 (오른쪽, 꾸벅꾸벅 졸고 있음) -->
-  <g class="fox arctic" transform="translate(302 34) scale(-1 1)">
+  <!-- 곰 (오른쪽, 불에 손을 쬐고 있음) -->
+  <g class="pal bear" transform="translate(6 0)">
     <g class="hop">
-      <path class="tail" d="M36 116 C 12 122 -12 112 -14 92 C -15 76 0 68 10 76 C 18 82 20 98 34 104 Z" fill="#ece8df"/>
-      <path d="M-14 92 C -15 76 0 68 10 76 C 2 76 -8 84 -8 94 Z" fill="#ffffff"/>
       <g class="body">
-        <ellipse cx="40" cy="104" rx="18" ry="13" fill="#d6d0c4"/>
-        <path d="M29 116 C 20 92 27 64 46 57 C 61 51 75 60 77 77 C 79 95 72 108 64 116 Z" fill="#ece8df"/>
-        <path d="M58 62 C 70 65 76 79 72 96 C 69 104 63 106 60 100 C 55 86 52 70 58 62 Z" fill="#ffffff"/>
-        <rect x="59" y="92" width="8" height="24" rx="4" fill="#c9c2b5"/>
-        <rect x="67" y="94" width="7" height="22" rx="3.5" fill="#b9b2a5"/>
-        <path d="M34 66 C 50 58 70 62 76 80" stroke="url(#cgRim)" stroke-width="6" fill="none" stroke-linecap="round" class="rim"/>
+        <path d="M214 150 C 205 122 212 96 236 88 C 259 82 279 96 281 120 C 283 136 277 148 271 150 Z" fill="#7a5236"/>
+        <ellipse cx="236" cy="128" rx="17" ry="19" fill="#b98a5e"/>
+        <path d="M216 140 C 210 122 216 102 232 94" stroke="url(#cgRimL)" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="226" cy="148" rx="12" ry="6" fill="#6a4630"/><ellipse cx="223" cy="148" rx="5" ry="3" fill="#c49a6c"/>
+        <ellipse cx="254" cy="149" rx="12" ry="6" fill="#62412c"/>
+      </g>
+      <path class="arm" d="M238 102 C 228 108 218 118 213 127 C 210 134 218 138 223 133 C 229 125 237 117 244 111 Z" fill="#6e4a31"/>
+      <g class="head">
+        <circle class="ear e2" cx="251" cy="55" r="8" fill="#7a5236"/><circle cx="251" cy="55" r="4" fill="#b98a5e"/>
+        <circle class="ear e1" cx="223" cy="57" r="8" fill="#7a5236"/><circle cx="223" cy="57" r="4" fill="#b98a5e"/>
+        <circle cx="237" cy="75" r="22" fill="#7a5236"/>
+        <ellipse cx="221" cy="81" rx="11" ry="8" fill="#c49a6c"/>
+        <ellipse cx="212.5" cy="78" rx="3.6" ry="2.7" fill="#2a1a14"/>
+        <path d="M214 83 Q 218 86 222 84" stroke="#2a1a14" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <ellipse class="eye" cx="229" cy="71" rx="2.3" ry="2.8" fill="#2a1a14"/><circle cx="229.8" cy="70" r=".8" fill="#fff"/>
+        <ellipse cx="237" cy="83" rx="4.5" ry="2.6" fill="#e88a7a" opacity=".5"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- 토끼 (맨 오른쪽, 코를 씰룩씰룩) -->
+  <g class="pal bunny">
+    <g class="hop">
+      <circle cx="336" cy="144" r="5.5" fill="#f3ece4"/>
+      <g class="body">
+        <path d="M300 150 C 294 136 298 120 312 116 C 326 112 335 124 335 138 C 335 146 331 150 327 150 Z" fill="#c7b19b"/>
+        <ellipse cx="306" cy="138" rx="7" ry="9.5" fill="#efe3d4"/>
+        <path d="M299 146 C 296 134 300 124 308 119" stroke="url(#cgRimL)" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="305" cy="149" rx="8" ry="3.6" fill="#b49d87"/>
       </g>
       <g class="head">
-        <path class="ear e1" d="M49 34 Q 46 18 54 14 Q 62 22 61 30 Z" fill="#ddd7cb"/>
-        <path d="M51 31 Q 50 22 54 19 Q 58 24 58 30 Z" fill="#a39c90"/>
-        <path class="ear e2" d="M60 29 Q 62 13 70 12 Q 75 22 73 30 Z" fill="#ece8df"/>
-        <path d="M62 28 Q 64 18 69 17 Q 71 23 70 29 Z" fill="#a39c90"/>
-        <circle cx="62" cy="44" r="17.5" fill="#ece8df"/>
-        <path d="M69 37 Q 83 42 92 47 Q 89 51 84 52 Q 75 55 67 53 Z" fill="#ece8df"/>
-        <path d="M63 48 Q 78 55 91 50 Q 86 58 73 58 Q 62 57 58 51 Z" fill="#ffffff"/>
-        <circle cx="91" cy="48" r="2.7" fill="#2a2623"/>
-        <path class="sleepy" d="M70 41 Q 73 43.5 76 41" stroke="#2a2623" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <g class="ear e2"><path d="M309 101 C 307 85 311 73 317 71 C 321 75 319 91 313 103 Z" fill="#bba48e"/><path d="M311 98 C 310 87 313 79 316 77 C 317 82 316 91 313 99 Z" fill="#e8a7a8"/></g>
+        <g class="ear e1"><path d="M302 100 C 296 85 296 73 301 70 C 306 73 309 89 307 101 Z" fill="#c7b19b"/><path d="M303 97 C 300 87 300 79 302 76 C 305 80 306 89 305 97 Z" fill="#f0b6b6"/></g>
+        <circle cx="305" cy="109" r="11" fill="#c7b19b"/>
+        <ellipse cx="296" cy="113" rx="5.5" ry="4.2" fill="#e7d8c6"/>
+        <circle class="nose" cx="292" cy="111" r="1.7" fill="#e07f86"/>
+        <ellipse class="eye" cx="300.5" cy="107" rx="1.9" ry="2.3" fill="#2a1a14"/><circle cx="301.1" cy="106.2" r=".6" fill="#fff"/>
+        <ellipse cx="306" cy="114" rx="3" ry="1.8" fill="#e88a7a" opacity=".45"/>
       </g>
-      <g class="zz" fill="#a6a39a" font-size="10" font-weight="700"><text x="74" y="16" transform="scale(-1 1) translate(-148 0)">z</text></g>
     </g>
   </g>
 
@@ -1193,10 +1235,10 @@ function removeRow(row,it,r){
 }
 
 
-/* 모닥불 장면: 여우를 누르면 폴짝, 불을 누르면 화르륵 */
+/* 모닥불 장면: 친구들을 누르면 폴짝, 불을 누르면 화르륵 */
 {
   const camp=$('#camp');
-  camp.querySelectorAll('.fox').forEach(f=>f.addEventListener('click',()=>{f.classList.remove('jump');void f.getBoundingClientRect();f.classList.add('jump');playPop(true);setTimeout(()=>f.classList.remove('jump'),650)}));
+  camp.querySelectorAll('.pal').forEach(f=>f.addEventListener('click',()=>{f.classList.remove('jump');void f.getBoundingClientRect();f.classList.add('jump');playPop(true);setTimeout(()=>f.classList.remove('jump'),650)}));
   const fire=camp.querySelector('.fire'),sp=camp.querySelector('.sparks');
   const flare=()=>{fire.classList.remove('flare');void fire.getBoundingClientRect();fire.classList.add('flare');playPop(false);
     for(let k=0;k<10;k++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',R(170,190));c.setAttribute('cy',R(104,118));c.setAttribute('r',R(.8,1.8));c.setAttribute('class','burst');c.style.setProperty('--sx',R(-26,26)+'px');c.style.animationDelay=R(0,.25)+'s';sp.append(c);setTimeout(()=>c.remove(),1400)}
