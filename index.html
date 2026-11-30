@@ -300,74 +300,75 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
 .lmenu svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @keyframes menuIn{from{opacity:0;transform:scale(.6) translateY(8px)}}
 
-/* ===== 대화방 목록 위 모닥불 장면 ===== */
+/* ===== 대화방 목록 위 모닥불 장면 =====
+   기준점(transform-origin)은 브라우저마다 다르게 계산되지 않도록 그림 좌표(px)로 직접 지정 */
 .camp{position:relative;flex:none;height:150px;margin:-2px 0 2px;overflow:hidden;background:radial-gradient(90% 80% at 50% 100%,rgba(217,119,87,.11),transparent 65%)}
-.camp svg{position:absolute;inset:0;width:100%;height:100%}
+.camp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.camp svg *{transform-box:view-box}
 .camp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+/* 별 */
 .camp .stars circle{animation:twinkle 3.2s ease-in-out infinite}
 .camp .stars circle:nth-child(2n){animation-delay:-1.1s;animation-duration:4s}.camp .stars circle:nth-child(3n){animation-delay:-2.3s}
 @keyframes twinkle{50%{opacity:.2}}
-.camp .glow{transform-box:fill-box;transform-origin:center;animation:cglow 1.9s ease-in-out infinite}
+.camp .spk{transform-origin:63px 48.5px;animation:spk 2.8s ease-in-out infinite}
+.camp .spk.s2{transform-origin:300px 16.8px;animation-delay:-1.3s}
+@keyframes spk{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
+/* 불 */
+.camp .glow{transform-origin:180px 126px;animation:cglow 1.9s ease-in-out infinite}
+.camp .g2{transform-origin:180px 130px;animation-duration:1.3s;animation-delay:-.6s}
 @keyframes cglow{50%{transform:scale(.9)}}
-.camp .fl{transform-box:fill-box;transform-origin:50% 100%}
+.camp .fl{transform-origin:180px 144px}
 .camp .f1{animation:flick .9s ease-in-out infinite alternate}
-.camp .f2{animation:flick .7s ease-in-out infinite alternate-reverse}
-.camp .f3{animation:flick .55s ease-in-out infinite alternate}
+.camp .f2{animation:flick .6s ease-in-out infinite alternate-reverse}
 @keyframes flick{0%{transform:scaleY(1) skewX(0)}33%{transform:scaleY(1.1) skewX(3deg)}66%{transform:scaleY(.93) skewX(-4deg)}100%{transform:scaleY(1.05) skewX(2deg)}}
-.camp .sparks circle{opacity:0;animation:cspark 2.3s ease-out infinite}
-.camp .sparks circle:nth-child(2){animation-delay:-.4s}.camp .sparks circle:nth-child(3){animation-delay:-.9s;animation-duration:1.8s}.camp .sparks circle:nth-child(4){animation-delay:-1.3s}.camp .sparks circle:nth-child(5){animation-delay:-1.7s;animation-duration:2.7s}.camp .sparks circle:nth-child(6){animation-delay:-2s}
-@keyframes cspark{0%{transform:translate(0,0);opacity:0}12%{opacity:1}100%{transform:translate(var(--sx,0),-64px);opacity:0}}
-.camp .tail{transform-box:fill-box;transform-origin:95% 90%;animation:swish 3.2s ease-in-out infinite}
-.camp .arctic .tail{animation-duration:4.2s;animation-delay:-1.4s}
-@keyframes swish{50%{transform:rotate(8deg)}}
-.camp .tailtip{transform-box:view-box}
-.camp .body{transform-box:fill-box;transform-origin:50% 100%;animation:breath 3.6s ease-in-out infinite}
-.camp .arctic .body{animation-duration:4.4s}
-@keyframes breath{50%{transform:scaleY(1.03)}}
-.camp .red .head{transform-box:fill-box;transform-origin:25% 90%;animation:look 7s ease-in-out infinite}
-@keyframes look{0%,38%,100%{transform:none}46%,70%{transform:rotate(-7deg)}}
-.camp .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
-@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-.camp .red .e2{transform-box:fill-box;transform-origin:50% 100%;animation:twitch 6.4s infinite}
-@keyframes twitch{0%,86%,94%,100%{transform:none}90%{transform:rotate(-16deg)}}
-.camp .arctic .head{transform-box:fill-box;transform-origin:30% 85%;animation:doze 6s ease-in-out infinite}
-@keyframes doze{0%,28%{transform:none}52%{transform:rotate(9deg) translateY(2px)}62%{transform:rotate(13deg) translateY(3px)}66%{transform:rotate(-4deg)}72%,100%{transform:none}}
-.camp .zz{animation:zz 6s ease-out infinite;opacity:0}
-@keyframes zz{0%,40%{opacity:0;transform:translate(0,4px)}52%{opacity:1}78%{opacity:0;transform:translate(-4px,-12px)}100%{opacity:0}}
-.camp .pal{cursor:pointer}
-.camp .hop{transform-box:fill-box;transform-origin:50% 100%}
-.camp .pal.jump .hop{animation:chop .6s cubic-bezier(.3,1.4,.5,1)}
-@keyframes chop{30%{transform:translateY(-16px) scaleY(1.05)}62%{transform:translateY(0) scaleY(.92)}80%{transform:scaleY(1.03)}}
+.camp .fire .log{animation:ember 1.4s ease-in-out infinite alternate}
+@keyframes ember{to{opacity:.8}}
+.camp .sparks rect{opacity:0;animation:cspark 2.3s ease-out infinite}
+.camp .sparks rect:nth-child(2){animation-delay:-.4s}.camp .sparks rect:nth-child(3){animation-delay:-.9s;animation-duration:1.8s}.camp .sparks rect:nth-child(4){animation-delay:-1.3s}.camp .sparks rect:nth-child(5){animation-delay:-1.7s;animation-duration:2.7s}.camp .sparks rect:nth-child(6){animation-delay:-2s}
+@keyframes cspark{0%{translate:0 0;opacity:0}12%{opacity:1}100%{translate:var(--sx,0) -64px;opacity:0}}
+.camp .burst{animation:cspark 1s ease-out forwards}
 .camp .fire{cursor:pointer;outline:none}
 .camp .fire.flare .fl{animation:flare .7s ease-out}
 @keyframes flare{30%{transform:scale(1.3,1.55)}}
-.camp .burst{animation:cspark 1s ease-out forwards}
-
-/* 곰: 불에 손 쬐기, 고개 까딱 / 토끼: 귀 쫑긋, 코 씰룩 */
-.camp .bear .head{transform-box:fill-box;transform-origin:50% 90%;animation:bhead 5.5s ease-in-out infinite}
-@keyframes bhead{0%,100%{transform:none}30%{transform:rotate(-5deg)}60%{transform:rotate(3deg)}}
-.camp .bear .arm{transform-box:fill-box;transform-origin:100% 0%;animation:warm 2.4s ease-in-out infinite}
-@keyframes warm{50%{transform:rotate(-9deg) translateX(-1px)}}
-.camp .bear .e1{transform-box:fill-box;transform-origin:center;animation:bear-ear 7s infinite}
-@keyframes bear-ear{0%,88%,96%,100%{transform:none}92%{transform:scale(1.25) translate(-1px,-1px)}}
+/* 공통: 숨쉬기, 눈 깜빡, 누르면 폴짝 */
+.camp .pal{cursor:pointer}
+.camp .body{animation:breath 3.6s ease-in-out infinite}
+@keyframes breath{50%{transform:scaleY(1.03)}}
+.camp .eye{animation:blink 4.6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.camp .pal.jump .hop{animation:chop .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes chop{30%{transform:translateY(-16px) scaleY(1.05)}62%{transform:translateY(0) scaleY(.92)}80%{transform:scaleY(1.03)}}
+/* 여우: 꼬리 살랑, 귀 쫑긋, 불 들여다보기 */
+.camp .fox .hop,.camp .fox .body{transform-origin:102px 150px}
+.camp .fox .tail{transform-origin:88px 146px;animation:swish 3.2s ease-in-out infinite}
+@keyframes swish{50%{transform:rotate(8deg)}}
+.camp .fox .head{transform-origin:104px 96px;animation:look 7s ease-in-out infinite}
+@keyframes look{0%,38%,100%{transform:none}46%,70%{transform:rotate(-7deg)}}
+.camp .fox .e2{transform-origin:114px 79px;animation:twitch 6.4s ease-in-out infinite}
+@keyframes twitch{0%,86%,96%,100%{transform:none}90%{transform:rotate(-12deg)}93%{transform:rotate(4deg)}}
+.camp .fox .eye{transform-origin:118px 84px}
+/* 곰: 불에 손 쬐기, 고개 갸웃, 귀 움찔 */
+.camp .bear .hop,.camp .bear .body{transform-origin:254px 150px}
 .camp .bear .body{animation-duration:4.2s}
-.camp .bunny .head{transform-box:fill-box;transform-origin:60% 90%;animation:bnod 4.8s ease-in-out infinite}
-@keyframes bnod{0%,60%,100%{transform:none}70%{transform:rotate(-8deg) translateY(1px)}80%{transform:rotate(-3deg)}}
-.camp .bunny .e1{transform-box:fill-box;transform-origin:50% 100%;animation:bear1 3.4s ease-in-out infinite}
-.camp .bunny .e2{transform-box:fill-box;transform-origin:50% 100%;animation:bear2 5.2s ease-in-out infinite}
-@keyframes bear1{0%,70%,100%{transform:none}78%{transform:rotate(-12deg)}86%{transform:rotate(4deg)}}
-@keyframes bear2{0%,40%,100%{transform:none}48%{transform:rotate(14deg)}56%{transform:rotate(-3deg)}}
-.camp .bunny .nose{transform-box:fill-box;transform-origin:center;animation:sniff 1.6s ease-in-out infinite}
-@keyframes sniff{0%,60%,100%{transform:none}68%{transform:scale(1.35,.8)}76%{transform:none}84%{transform:scale(1.3,.85)}}
+.camp .bear .head{transform-origin:244px 98px;animation:bhead 5.5s ease-in-out infinite}
+@keyframes bhead{0%,100%{transform:none}30%{transform:rotate(-5deg)}60%{transform:rotate(3deg)}}
+.camp .bear .arm{transform-origin:246px 111px;animation:warm 2.4s ease-in-out infinite}
+@keyframes warm{50%{transform:rotate(-10deg)}}
+.camp .bear .e1{transform-origin:232px 66px;animation:bearEar 7s ease-in-out infinite}
+@keyframes bearEar{0%,88%,96%,100%{transform:none}92%{transform:scale(1.2)}}
+.camp .bear .eye{transform-origin:236px 75px;animation-duration:5.4s;animation-delay:-2.4s}
+/* 토끼: 귀 쫑긋, 코 씰룩, 고개 끄덕 */
+.camp .bunny .hop,.camp .bunny .body{transform-origin:318px 150px}
 .camp .bunny .body{animation-duration:2.6s}
-.camp .bunny .eye{animation-duration:3.8s;animation-delay:-1.5s}
-.camp .bear .eye{animation-duration:5.4s;animation-delay:-2.4s}
-/* 불: 타닥타닥 더 살아 있게 */
-.camp .fire .log{animation:ember 1.4s ease-in-out infinite alternate}
-.camp .spk{transform-box:fill-box;transform-origin:center;animation:spk 2.8s ease-in-out infinite}.camp .spk.s2{animation-delay:-1.3s}
-@keyframes spk{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
-.camp .g2{animation-delay:-.6s;animation-duration:1.3s}
-@keyframes ember{to{filter:brightness(1.35)}}
+.camp .bunny .head{transform-origin:308px 117px;animation:bnod 4.8s ease-in-out infinite}
+@keyframes bnod{0%,60%,100%{transform:none}70%{transform:rotate(-8deg)}80%{transform:rotate(-3deg)}}
+.camp .bunny .e1{transform-origin:304px 101px;animation:bunEar1 3.4s ease-in-out infinite}
+.camp .bunny .e2{transform-origin:312px 101px;animation:bunEar2 5.2s ease-in-out infinite}
+@keyframes bunEar1{0%,70%,100%{transform:none}78%{transform:rotate(-12deg)}86%{transform:rotate(4deg)}}
+@keyframes bunEar2{0%,40%,100%{transform:none}48%{transform:rotate(14deg)}56%{transform:rotate(-3deg)}}
+.camp .bunny .nose{transform-origin:294px 110.5px;animation:sniff 1.6s ease-in-out infinite}
+@keyframes sniff{0%,60%,100%{transform:none}68%{transform:scale(1.35,.8)}76%{transform:none}84%{transform:scale(1.3,.85)}}
+.camp .bunny .eye{transform-origin:302px 106px;animation-duration:3.8s;animation-delay:-1.5s}
 @media (prefers-reduced-motion:reduce){.camp *{animation:none!important}}
 </style>
 </head>
@@ -422,8 +423,8 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
         <rect x="109" y="133" width="7" height="17" rx="3.5" fill="#33261f"/>
       </g>
       <g class="head">
-        <path d="M97 79 L95 60 L108 73 Z" fill="#c4592b"/>
-        <path class="ear e2" d="M107 75 L114 57 L121 75 Z" fill="#e0784a"/>
+        <path d="M95 86 L94 62 Q 94.5 58.5 97.5 60.5 L112 78 Z" fill="#c4592b"/>
+        <g class="ear e2"><path d="M103 82 L112.5 59.5 Q 114.5 56.5 116.5 59.5 L125 82 Z" fill="#e0784a"/><path d="M109 76 L114 63.5 L119.5 76 Z" fill="#c4592b"/></g>
         <circle cx="108" cy="86" r="14" fill="#e0784a"/>
         <path d="M114 79 L134 90 L114 97 Z" fill="#e0784a" stroke="#e0784a" stroke-width="3" stroke-linejoin="round"/>
         <path d="M106 92 L134 90 L116 100 Z" fill="#f3e9df" stroke="#f3e9df" stroke-width="2" stroke-linejoin="round"/>
