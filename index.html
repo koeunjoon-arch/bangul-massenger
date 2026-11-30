@@ -307,8 +307,8 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
 .camp .stars circle{animation:twinkle 3.2s ease-in-out infinite}
 .camp .stars circle:nth-child(2n){animation-delay:-1.1s;animation-duration:4s}.camp .stars circle:nth-child(3n){animation-delay:-2.3s}
 @keyframes twinkle{50%{opacity:.2}}
-.camp .glow,.camp .pool{transform-box:fill-box;transform-origin:center;animation:cglow 1.9s ease-in-out infinite}
-@keyframes cglow{50%{opacity:.7;transform:scale(.94)}}
+.camp .glow{transform-box:fill-box;transform-origin:center;animation:cglow 1.9s ease-in-out infinite}
+@keyframes cglow{50%{transform:scale(.9)}}
 .camp .fl{transform-box:fill-box;transform-origin:50% 100%}
 .camp .f1{animation:flick .9s ease-in-out infinite alternate}
 .camp .f2{animation:flick .7s ease-in-out infinite alternate-reverse}
@@ -317,14 +317,14 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
 .camp .sparks circle{opacity:0;animation:cspark 2.3s ease-out infinite}
 .camp .sparks circle:nth-child(2){animation-delay:-.4s}.camp .sparks circle:nth-child(3){animation-delay:-.9s;animation-duration:1.8s}.camp .sparks circle:nth-child(4){animation-delay:-1.3s}.camp .sparks circle:nth-child(5){animation-delay:-1.7s;animation-duration:2.7s}.camp .sparks circle:nth-child(6){animation-delay:-2s}
 @keyframes cspark{0%{transform:translate(0,0);opacity:0}12%{opacity:1}100%{transform:translate(var(--sx,0),-64px);opacity:0}}
-.camp .tail{transform-box:fill-box;transform-origin:100% 85%;animation:swish 3.2s ease-in-out infinite}
+.camp .tail{transform-box:fill-box;transform-origin:95% 90%;animation:swish 3.2s ease-in-out infinite}
 .camp .arctic .tail{animation-duration:4.2s;animation-delay:-1.4s}
 @keyframes swish{50%{transform:rotate(8deg)}}
 .camp .tailtip{transform-box:view-box}
 .camp .body{transform-box:fill-box;transform-origin:50% 100%;animation:breath 3.6s ease-in-out infinite}
 .camp .arctic .body{animation-duration:4.4s}
 @keyframes breath{50%{transform:scaleY(1.03)}}
-.camp .red .head{transform-box:fill-box;transform-origin:30% 85%;animation:look 7s ease-in-out infinite}
+.camp .red .head{transform-box:fill-box;transform-origin:25% 90%;animation:look 7s ease-in-out infinite}
 @keyframes look{0%,38%,100%{transform:none}46%,70%{transform:rotate(-7deg)}}
 .camp .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
@@ -346,7 +346,7 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
 /* 곰: 불에 손 쬐기, 고개 까딱 / 토끼: 귀 쫑긋, 코 씰룩 */
 .camp .bear .head{transform-box:fill-box;transform-origin:50% 90%;animation:bhead 5.5s ease-in-out infinite}
 @keyframes bhead{0%,100%{transform:none}30%{transform:rotate(-5deg)}60%{transform:rotate(3deg)}}
-.camp .bear .arm{transform-box:fill-box;transform-origin:85% 10%;animation:warm 2.4s ease-in-out infinite}
+.camp .bear .arm{transform-box:fill-box;transform-origin:100% 0%;animation:warm 2.4s ease-in-out infinite}
 @keyframes warm{50%{transform:rotate(-9deg) translateX(-1px)}}
 .camp .bear .e1{transform-box:fill-box;transform-origin:center;animation:bear-ear 7s infinite}
 @keyframes bear-ear{0%,88%,96%,100%{transform:none}92%{transform:scale(1.25) translate(-1px,-1px)}}
@@ -363,7 +363,10 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
 .camp .bunny .eye{animation-duration:3.8s;animation-delay:-1.5s}
 .camp .bear .eye{animation-duration:5.4s;animation-delay:-2.4s}
 /* 불: 타닥타닥 더 살아 있게 */
-.camp .fire rect{animation:ember 1.4s ease-in-out infinite alternate}
+.camp .fire .log{animation:ember 1.4s ease-in-out infinite alternate}
+.camp .spk{transform-box:fill-box;transform-origin:center;animation:spk 2.8s ease-in-out infinite}.camp .spk.s2{animation-delay:-1.3s}
+@keyframes spk{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
+.camp .g2{animation-delay:-.6s;animation-duration:1.3s}
 @keyframes ember{to{filter:brightness(1.35)}}
 @media (prefers-reduced-motion:reduce){.camp *{animation:none!important}}
 </style>
@@ -400,109 +403,87 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
     <div class="rh"><h1>대화</h1><button class="meav" id="meBtn" aria-label="내 프로필"></button></div>
     <div class="camp" id="camp" aria-label="모닥불 앞에서 쉬고 있는 여우, 곰, 토끼">
 <svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMax meet" role="img" aria-hidden="true">
-  <defs>
-    <radialGradient id="cgGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb066" stop-opacity=".55"/><stop offset=".45" stop-color="#d97757" stop-opacity=".18"/><stop offset="1" stop-color="#d97757" stop-opacity="0"/></radialGradient>
-    <radialGradient id="cgPool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff9a52" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a52" stop-opacity="0"/></radialGradient>
-    <linearGradient id="cgRim" x1="0" x2="1"><stop offset="0" stop-color="#ffb066" stop-opacity="0"/><stop offset="1" stop-color="#ffb066" stop-opacity=".45"/></linearGradient>
-    <linearGradient id="cgRimL" x1="1" x2="0"><stop offset="0" stop-color="#ffb066" stop-opacity="0"/><stop offset="1" stop-color="#ffb066" stop-opacity=".5"/></linearGradient>
-  </defs>
-  <!-- 별 -->
   <g class="stars" fill="#f0eee6">
-    <circle cx="28" cy="22" r="1.2"/><circle cx="74" cy="12" r=".9"/><circle cx="120" cy="30" r="1.1"/><circle cx="246" cy="16" r="1"/>
-    <circle cx="300" cy="34" r="1.3"/><circle cx="336" cy="14" r=".9"/><circle cx="208" cy="8" r=".8"/><circle cx="160" cy="18" r="1"/>
+    <circle cx="34" cy="26" r="1.1"/><circle cx="96" cy="14" r=".9"/><circle cx="268" cy="20" r="1"/><circle cx="330" cy="40" r="1.1"/><circle cx="210" cy="10" r=".8"/><circle cx="150" cy="24" r=".9"/>
+    <path class="spk" d="M62 44 l1.2 3.3 3.3 1.2 -3.3 1.2 -1.2 3.3 -1.2 -3.3 -3.3 -1.2 3.3 -1.2z"/>
+    <path class="spk s2" d="M300 12 l1 2.8 2.8 1 -2.8 1 -1 2.8 -1 -2.8 -2.8 -1 2.8 -1z"/>
   </g>
-  <!-- 바닥과 불빛 -->
-  <ellipse cx="180" cy="154" rx="176" ry="12" fill="#2a2926"/>
-  <ellipse class="pool" cx="180" cy="152" rx="120" ry="14" fill="url(#cgPool)"/>
-  <circle class="glow" cx="180" cy="122" r="86" fill="url(#cgGlow)"/>
+  <rect x="26" y="150" width="308" height="4" rx="2" fill="#2e2c29"/>
+  <circle class="glow" cx="180" cy="126" r="64" fill="#e8794e" opacity=".07"/>
+  <circle class="glow g2" cx="180" cy="130" r="38" fill="#e8794e" opacity=".09"/>
 
-  <!-- 여우 (왼쪽, 불을 보고 있음) -->
-  <g class="pal fox red" transform="translate(50 34)">
+  <!-- 여우 -->
+  <g class="pal fox red">
     <g class="hop">
-      <path class="tail" d="M36 116 C 14 120 -10 110 -12 92 C -14 78 -2 70 8 76 C 16 82 18 96 32 104 Z" fill="#d9733f"/>
-      <path class="tailtip" d="M-12 92 C -14 78 -2 70 8 76 C 2 76 -6 82 -6 92 Z" fill="#f6efe6"/>
+      <g class="tail"><path d="M86 150 C 56 152 42 134 50 120 C 56 110 68 113 69 124 C 70 136 78 144 92 144 Z" fill="#c4592b"/><path d="M50 120 C 56 110 68 113 69 124 C 63 119 56 119 50 124 Z" fill="#f3e9df"/></g>
       <g class="body">
-        <ellipse cx="40" cy="104" rx="17" ry="13" fill="#b85a2c"/>
-        <path d="M30 116 C 22 92 28 66 46 58 C 60 52 74 60 76 76 C 78 94 72 108 64 116 Z" fill="#d9733f"/>
-        <path d="M58 62 C 70 64 76 78 72 96 C 69 104 63 106 60 100 C 55 86 52 70 58 62 Z" fill="#f6efe6"/>
-        <rect x="59" y="92" width="8" height="24" rx="4" fill="#4a2a1e"/>
-        <rect x="67" y="94" width="7" height="22" rx="3.5" fill="#3d2218"/>
-        <path d="M34 66 C 50 58 70 62 76 80" stroke="url(#cgRim)" stroke-width="6" fill="none" stroke-linecap="round" class="rim"/>
+        <path d="M80 150 C 74 128 80 106 98 100 C 114 96 124 108 124 126 C 124 140 120 148 116 150 Z" fill="#e0784a"/>
+        <path d="M108 103 C 119 107 123 121 118 137 C 111 130 105 116 108 103 Z" fill="#f3e9df"/>
+        <rect x="109" y="133" width="7" height="17" rx="3.5" fill="#33261f"/>
       </g>
       <g class="head">
-        <path class="ear e1" d="M50 34 L47 10 L63 28 Z" fill="#c4622f"/>
-        <path d="M51 31 L50 16 L60 28 Z" fill="#4a2a1e"/>
-        <path class="ear e2" d="M61 29 L66 7 L75 29 Z" fill="#d9733f"/>
-        <path d="M63 27 L66 13 L72 28 Z" fill="#4a2a1e"/>
-        <circle cx="62" cy="44" r="17" fill="#d9733f"/>
-        <path d="M69 36 Q 85 41 95 47 Q 92 51 86 52 Q 76 55 67 53 Z" fill="#d9733f"/>
-        <path d="M64 47 Q 80 54 94 49 Q 88 58 74 58 Q 62 57 58 50 Z" fill="#f6efe6"/>
-        <circle cx="94" cy="47.5" r="2.8" fill="#2a1a14"/>
-        <ellipse class="eye" cx="73" cy="41" rx="2.3" ry="2.8" fill="#2a1a14"/>
-        <circle cx="73.8" cy="40" r=".8" fill="#fff"/>
+        <path d="M97 79 L95 60 L108 73 Z" fill="#c4592b"/>
+        <path class="ear e2" d="M107 75 L114 57 L121 75 Z" fill="#e0784a"/>
+        <circle cx="108" cy="86" r="14" fill="#e0784a"/>
+        <path d="M114 79 L134 90 L114 97 Z" fill="#e0784a" stroke="#e0784a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M106 92 L134 90 L116 100 Z" fill="#f3e9df" stroke="#f3e9df" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="134.5" cy="90" r="2.3" fill="#23201d"/>
+        <circle class="eye" cx="118" cy="84" r="2" fill="#23201d"/>
       </g>
     </g>
   </g>
 
-  <!-- 곰 (오른쪽, 불에 손을 쬐고 있음) -->
-  <g class="pal bear" transform="translate(6 0)">
+  <!-- 곰 -->
+  <g class="pal bear">
     <g class="hop">
       <g class="body">
-        <path d="M214 150 C 205 122 212 96 236 88 C 259 82 279 96 281 120 C 283 136 277 148 271 150 Z" fill="#7a5236"/>
-        <ellipse cx="236" cy="128" rx="17" ry="19" fill="#b98a5e"/>
-        <path d="M216 140 C 210 122 216 102 232 94" stroke="url(#cgRimL)" stroke-width="6" fill="none" stroke-linecap="round"/>
-        <ellipse cx="226" cy="148" rx="12" ry="6" fill="#6a4630"/><ellipse cx="223" cy="148" rx="5" ry="3" fill="#c49a6c"/>
-        <ellipse cx="254" cy="149" rx="12" ry="6" fill="#62412c"/>
+        <path d="M222 150 C 216 124 224 100 248 96 C 272 92 287 110 287 130 C 287 142 283 150 279 150 Z" fill="#8b5e43"/>
+        <ellipse cx="245" cy="130" rx="14" ry="16" fill="#a8754f"/>
+        <ellipse cx="234" cy="149" rx="10" ry="4" fill="#6f4a34"/>
       </g>
-      <path class="arm" d="M238 102 C 228 108 218 118 213 127 C 210 134 218 138 223 133 C 229 125 237 117 244 111 Z" fill="#6e4a31"/>
+      <path class="arm" d="M246 111 L225 127" stroke="#6f4a34" stroke-width="12" stroke-linecap="round" fill="none"/>
       <g class="head">
-        <circle class="ear e2" cx="251" cy="55" r="8" fill="#7a5236"/><circle cx="251" cy="55" r="4" fill="#b98a5e"/>
-        <circle class="ear e1" cx="223" cy="57" r="8" fill="#7a5236"/><circle cx="223" cy="57" r="4" fill="#b98a5e"/>
-        <circle cx="237" cy="75" r="22" fill="#7a5236"/>
-        <ellipse cx="221" cy="81" rx="11" ry="8" fill="#c49a6c"/>
-        <ellipse cx="212.5" cy="78" rx="3.6" ry="2.7" fill="#2a1a14"/>
-        <path d="M214 83 Q 218 86 222 84" stroke="#2a1a14" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-        <ellipse class="eye" cx="229" cy="71" rx="2.3" ry="2.8" fill="#2a1a14"/><circle cx="229.8" cy="70" r=".8" fill="#fff"/>
-        <ellipse cx="237" cy="83" rx="4.5" ry="2.6" fill="#e88a7a" opacity=".5"/>
+        <circle class="ear e1" cx="232" cy="63" r="7" fill="#8b5e43"/>
+        <circle cx="257" cy="62" r="7" fill="#7a523a"/>
+        <circle cx="244" cy="80" r="20" fill="#8b5e43"/>
+        <ellipse cx="229" cy="86" rx="9" ry="7" fill="#c3926a"/>
+        <ellipse cx="222" cy="83" rx="3" ry="2.3" fill="#23201d"/>
+        <circle class="eye" cx="236" cy="75" r="2" fill="#23201d"/>
       </g>
     </g>
   </g>
 
-  <!-- 토끼 (맨 오른쪽, 코를 씰룩씰룩) -->
+  <!-- 토끼 -->
   <g class="pal bunny">
     <g class="hop">
-      <circle cx="336" cy="144" r="5.5" fill="#f3ece4"/>
+      <circle cx="337" cy="145" r="5" fill="#ece4da"/>
       <g class="body">
-        <path d="M300 150 C 294 136 298 120 312 116 C 326 112 335 124 335 138 C 335 146 331 150 327 150 Z" fill="#c7b19b"/>
-        <ellipse cx="306" cy="138" rx="7" ry="9.5" fill="#efe3d4"/>
-        <path d="M299 146 C 296 134 300 124 308 119" stroke="url(#cgRimL)" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <ellipse cx="305" cy="149" rx="8" ry="3.6" fill="#b49d87"/>
+        <path d="M302 150 C 296 136 300 122 314 118 C 328 114 336 126 336 140 C 336 146 333 150 330 150 Z" fill="#bfa996"/>
+        <ellipse cx="307" cy="139" rx="6" ry="8" fill="#ece4da"/>
       </g>
       <g class="head">
-        <g class="ear e2"><path d="M309 101 C 307 85 311 73 317 71 C 321 75 319 91 313 103 Z" fill="#bba48e"/><path d="M311 98 C 310 87 313 79 316 77 C 317 82 316 91 313 99 Z" fill="#e8a7a8"/></g>
-        <g class="ear e1"><path d="M302 100 C 296 85 296 73 301 70 C 306 73 309 89 307 101 Z" fill="#c7b19b"/><path d="M303 97 C 300 87 300 79 302 76 C 305 80 306 89 305 97 Z" fill="#f0b6b6"/></g>
-        <circle cx="305" cy="109" r="11" fill="#c7b19b"/>
-        <ellipse cx="296" cy="113" rx="5.5" ry="4.2" fill="#e7d8c6"/>
-        <circle class="nose" cx="292" cy="111" r="1.7" fill="#e07f86"/>
-        <ellipse class="eye" cx="300.5" cy="107" rx="1.9" ry="2.3" fill="#2a1a14"/><circle cx="301.1" cy="106.2" r=".6" fill="#fff"/>
-        <ellipse cx="306" cy="114" rx="3" ry="1.8" fill="#e88a7a" opacity=".45"/>
+        <g class="ear e2"><rect x="309" y="75" width="6" height="27" rx="3" fill="#ad9784" transform="rotate(10 312 101)"/></g>
+        <g class="ear e1"><rect x="301" y="74" width="6.5" height="28" rx="3.25" fill="#bfa996" transform="rotate(-6 304 101)"/></g>
+        <circle cx="306" cy="108" r="10" fill="#bfa996"/>
+        <ellipse cx="297.5" cy="112" rx="4.2" ry="3.2" fill="#e3d6c7"/>
+        <circle class="nose" cx="294" cy="110.5" r="1.5" fill="#d9777e"/>
+        <circle class="eye" cx="302" cy="106" r="1.8" fill="#23201d"/>
       </g>
     </g>
   </g>
 
   <!-- 모닥불 -->
   <g class="fire" role="button" tabindex="0" aria-label="모닥불">
-    <circle cx="180" cy="128" r="34" fill="transparent"/>
-    <g class="sparks" fill="#ffc46b">
-      <circle cx="176" cy="112" r="1.6" style="--sx:-10px"/><circle cx="184" cy="110" r="1.3" style="--sx:8px"/><circle cx="180" cy="114" r="1.1" style="--sx:-3px"/>
-      <circle cx="172" cy="116" r="1.2" style="--sx:-16px"/><circle cx="189" cy="115" r="1.4" style="--sx:14px"/><circle cx="181" cy="108" r="1" style="--sx:4px"/>
+    <circle cx="180" cy="128" r="32" fill="transparent"/>
+    <g class="sparks" fill="#ffc76b">
+      <rect x="176" y="110" width="2.6" height="2.6" transform="rotate(45 177 111)" style="--sx:-10px"/><rect x="184" y="108" width="2.2" height="2.2" transform="rotate(45 185 109)" style="--sx:9px"/>
+      <rect x="180" y="113" width="2" height="2" transform="rotate(45 181 114)" style="--sx:-3px"/><rect x="171" y="115" width="2.2" height="2.2" transform="rotate(45 172 116)" style="--sx:-15px"/>
+      <rect x="188" y="114" width="2.4" height="2.4" transform="rotate(45 189 115)" style="--sx:13px"/><rect x="181" y="106" width="1.8" height="1.8" transform="rotate(45 182 107)" style="--sx:4px"/>
     </g>
-    <path class="fl f1" d="M180 92 C 198 110 206 126 199 140 C 194 149 166 149 161 140 C 154 126 164 112 180 92 Z" fill="#d97757"/>
-    <path class="fl f2" d="M181 104 C 194 118 198 130 193 140 C 189 147 171 147 167 140 C 162 130 170 118 181 104 Z" fill="#f2a05c"/>
-    <path class="fl f3" d="M180 116 C 188 125 190 133 187 140 C 184 145 176 145 173 140 C 170 133 174 124 180 116 Z" fill="#ffe09a"/>
-    <rect x="152" y="140" width="56" height="9" rx="4.5" fill="#6b4a33" transform="rotate(-14 180 144)"/>
-    <rect x="152" y="140" width="56" height="9" rx="4.5" fill="#5a3d2a" transform="rotate(14 180 144)"/>
-    <circle cx="157" cy="150" r="3.2" fill="#55524c"/><circle cx="204" cy="150" r="3" fill="#4a4843"/>
+    <path class="fl f1" d="M180 98 C 195 112 201 125 196 137 C 192 146 168 146 164 137 C 159 125 166 112 180 98 Z" fill="#e8794e"/>
+    <path class="fl f2" d="M181 112 C 190 121 193 130 189 138 C 186 143 175 143 172 138 C 168 130 172 121 181 112 Z" fill="#ffc76b"/>
+    <rect class="log" x="156" y="141" width="48" height="8" rx="4" fill="#5c4535" transform="rotate(-12 180 145)"/>
+    <rect class="log" x="156" y="141" width="48" height="8" rx="4" fill="#4b382b" transform="rotate(12 180 145)"/>
   </g>
 </svg>
 </div>
@@ -1241,7 +1222,7 @@ function removeRow(row,it,r){
   camp.querySelectorAll('.pal').forEach(f=>f.addEventListener('click',()=>{f.classList.remove('jump');void f.getBoundingClientRect();f.classList.add('jump');playPop(true);setTimeout(()=>f.classList.remove('jump'),650)}));
   const fire=camp.querySelector('.fire'),sp=camp.querySelector('.sparks');
   const flare=()=>{fire.classList.remove('flare');void fire.getBoundingClientRect();fire.classList.add('flare');playPop(false);
-    for(let k=0;k<10;k++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',R(170,190));c.setAttribute('cy',R(104,118));c.setAttribute('r',R(.8,1.8));c.setAttribute('class','burst');c.style.setProperty('--sx',R(-26,26)+'px');c.style.animationDelay=R(0,.25)+'s';sp.append(c);setTimeout(()=>c.remove(),1400)}
+    for(let k=0;k<10;k++){const c=document.createElementNS('http://www.w3.org/2000/svg','rect'),z=R(1.6,3);c.setAttribute('x',R(170,190));c.setAttribute('y',R(104,118));c.setAttribute('width',z);c.setAttribute('height',z);c.setAttribute('class','burst');c.setAttribute('fill','#ffc76b');c.style.setProperty('--sx',R(-26,26)+'px');c.style.animationDelay=R(0,.25)+'s';sp.append(c);setTimeout(()=>c.remove(),1400)}
     setTimeout(()=>fire.classList.remove('flare'),750)};
   fire.addEventListener('click',flare);fire.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flare()}});
 }
