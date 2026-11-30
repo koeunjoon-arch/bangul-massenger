@@ -299,6 +299,50 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
 .lmenu button:active{background:rgba(0,0,0,.07)}
 .lmenu svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @keyframes menuIn{from{opacity:0;transform:scale(.6) translateY(8px)}}
+
+/* ===== 대화방 목록 위 모닥불 장면 ===== */
+.camp{position:relative;flex:none;height:150px;margin:-2px 0 2px;overflow:hidden;background:radial-gradient(90% 80% at 50% 100%,rgba(217,119,87,.11),transparent 65%)}
+.camp svg{position:absolute;inset:0;width:100%;height:100%}
+.camp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.camp .stars circle{animation:twinkle 3.2s ease-in-out infinite}
+.camp .stars circle:nth-child(2n){animation-delay:-1.1s;animation-duration:4s}.camp .stars circle:nth-child(3n){animation-delay:-2.3s}
+@keyframes twinkle{50%{opacity:.2}}
+.camp .glow,.camp .pool{transform-box:fill-box;transform-origin:center;animation:cglow 1.9s ease-in-out infinite}
+@keyframes cglow{50%{opacity:.7;transform:scale(.94)}}
+.camp .fl{transform-box:fill-box;transform-origin:50% 100%}
+.camp .f1{animation:flick .9s ease-in-out infinite alternate}
+.camp .f2{animation:flick .7s ease-in-out infinite alternate-reverse}
+.camp .f3{animation:flick .55s ease-in-out infinite alternate}
+@keyframes flick{0%{transform:scaleY(1) skewX(0)}33%{transform:scaleY(1.1) skewX(3deg)}66%{transform:scaleY(.93) skewX(-4deg)}100%{transform:scaleY(1.05) skewX(2deg)}}
+.camp .sparks circle{opacity:0;animation:cspark 2.3s ease-out infinite}
+.camp .sparks circle:nth-child(2){animation-delay:-.4s}.camp .sparks circle:nth-child(3){animation-delay:-.9s;animation-duration:1.8s}.camp .sparks circle:nth-child(4){animation-delay:-1.3s}.camp .sparks circle:nth-child(5){animation-delay:-1.7s;animation-duration:2.7s}.camp .sparks circle:nth-child(6){animation-delay:-2s}
+@keyframes cspark{0%{transform:translate(0,0);opacity:0}12%{opacity:1}100%{transform:translate(var(--sx,0),-64px);opacity:0}}
+.camp .tail{transform-box:fill-box;transform-origin:100% 85%;animation:swish 3.2s ease-in-out infinite}
+.camp .arctic .tail{animation-duration:4.2s;animation-delay:-1.4s}
+@keyframes swish{50%{transform:rotate(8deg)}}
+.camp .tailtip{transform-box:view-box}
+.camp .body{transform-box:fill-box;transform-origin:50% 100%;animation:breath 3.6s ease-in-out infinite}
+.camp .arctic .body{animation-duration:4.4s}
+@keyframes breath{50%{transform:scaleY(1.03)}}
+.camp .red .head{transform-box:fill-box;transform-origin:30% 85%;animation:look 7s ease-in-out infinite}
+@keyframes look{0%,38%,100%{transform:none}46%,70%{transform:rotate(-7deg)}}
+.camp .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.camp .red .e2{transform-box:fill-box;transform-origin:50% 100%;animation:twitch 6.4s infinite}
+@keyframes twitch{0%,86%,94%,100%{transform:none}90%{transform:rotate(-16deg)}}
+.camp .arctic .head{transform-box:fill-box;transform-origin:30% 85%;animation:doze 6s ease-in-out infinite}
+@keyframes doze{0%,28%{transform:none}52%{transform:rotate(9deg) translateY(2px)}62%{transform:rotate(13deg) translateY(3px)}66%{transform:rotate(-4deg)}72%,100%{transform:none}}
+.camp .zz{animation:zz 6s ease-out infinite;opacity:0}
+@keyframes zz{0%,40%{opacity:0;transform:translate(0,4px)}52%{opacity:1}78%{opacity:0;transform:translate(-4px,-12px)}100%{opacity:0}}
+.camp .fox{cursor:pointer}
+.camp .hop{transform-box:fill-box;transform-origin:50% 100%}
+.camp .fox.jump .hop{animation:chop .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes chop{30%{transform:translateY(-16px) scaleY(1.05)}62%{transform:translateY(0) scaleY(.92)}80%{transform:scaleY(1.03)}}
+.camp .fire{cursor:pointer;outline:none}
+.camp .fire.flare .fl{animation:flare .7s ease-out}
+@keyframes flare{30%{transform:scale(1.3,1.55)}}
+.camp .burst{animation:cspark 1s ease-out forwards}
+@media (prefers-reduced-motion:reduce){.camp *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -331,6 +375,96 @@ header.ch{grid-template-columns:auto minmax(0,1fr) auto auto;padding-left:4px}
 
   <section class="screen" id="scr-rooms" hidden>
     <div class="rh"><h1>대화</h1><button class="meav" id="meBtn" aria-label="내 프로필"></button></div>
+    <div class="camp" id="camp" aria-label="모닥불 앞에서 쉬고 있는 여우와 북극여우">
+<svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMax meet" role="img" aria-hidden="true">
+  <defs>
+    <radialGradient id="cgGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb066" stop-opacity=".55"/><stop offset=".45" stop-color="#d97757" stop-opacity=".18"/><stop offset="1" stop-color="#d97757" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cgPool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff9a52" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a52" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cgRim" x1="0" x2="1"><stop offset="0" stop-color="#ffb066" stop-opacity="0"/><stop offset="1" stop-color="#ffb066" stop-opacity=".45"/></linearGradient>
+  </defs>
+  <!-- 별 -->
+  <g class="stars" fill="#f0eee6">
+    <circle cx="28" cy="22" r="1.2"/><circle cx="74" cy="12" r=".9"/><circle cx="120" cy="30" r="1.1"/><circle cx="246" cy="16" r="1"/>
+    <circle cx="300" cy="34" r="1.3"/><circle cx="336" cy="14" r=".9"/><circle cx="208" cy="8" r=".8"/><circle cx="160" cy="18" r="1"/>
+  </g>
+  <!-- 바닥과 불빛 -->
+  <ellipse cx="180" cy="154" rx="176" ry="12" fill="#2a2926"/>
+  <ellipse class="pool" cx="180" cy="152" rx="120" ry="14" fill="url(#cgPool)"/>
+  <circle class="glow" cx="180" cy="122" r="86" fill="url(#cgGlow)"/>
+
+  <!-- 여우 (왼쪽, 불을 보고 있음) -->
+  <g class="fox red" transform="translate(58 34)">
+    <g class="hop">
+      <path class="tail" d="M36 116 C 14 120 -10 110 -12 92 C -14 78 -2 70 8 76 C 16 82 18 96 32 104 Z" fill="#d9733f"/>
+      <path class="tailtip" d="M-12 92 C -14 78 -2 70 8 76 C 2 76 -6 82 -6 92 Z" fill="#f6efe6"/>
+      <g class="body">
+        <ellipse cx="40" cy="104" rx="17" ry="13" fill="#b85a2c"/>
+        <path d="M30 116 C 22 92 28 66 46 58 C 60 52 74 60 76 76 C 78 94 72 108 64 116 Z" fill="#d9733f"/>
+        <path d="M58 62 C 70 64 76 78 72 96 C 69 104 63 106 60 100 C 55 86 52 70 58 62 Z" fill="#f6efe6"/>
+        <rect x="59" y="92" width="8" height="24" rx="4" fill="#4a2a1e"/>
+        <rect x="67" y="94" width="7" height="22" rx="3.5" fill="#3d2218"/>
+        <path d="M34 66 C 50 58 70 62 76 80" stroke="url(#cgRim)" stroke-width="6" fill="none" stroke-linecap="round" class="rim"/>
+      </g>
+      <g class="head">
+        <path class="ear e1" d="M50 34 L47 10 L63 28 Z" fill="#c4622f"/>
+        <path d="M51 31 L50 16 L60 28 Z" fill="#4a2a1e"/>
+        <path class="ear e2" d="M61 29 L66 7 L75 29 Z" fill="#d9733f"/>
+        <path d="M63 27 L66 13 L72 28 Z" fill="#4a2a1e"/>
+        <circle cx="62" cy="44" r="17" fill="#d9733f"/>
+        <path d="M69 36 Q 85 41 95 47 Q 92 51 86 52 Q 76 55 67 53 Z" fill="#d9733f"/>
+        <path d="M64 47 Q 80 54 94 49 Q 88 58 74 58 Q 62 57 58 50 Z" fill="#f6efe6"/>
+        <circle cx="94" cy="47.5" r="2.8" fill="#2a1a14"/>
+        <ellipse class="eye" cx="73" cy="41" rx="2.3" ry="2.8" fill="#2a1a14"/>
+        <circle cx="73.8" cy="40" r=".8" fill="#fff"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- 북극여우 (오른쪽, 꾸벅꾸벅 졸고 있음) -->
+  <g class="fox arctic" transform="translate(302 34) scale(-1 1)">
+    <g class="hop">
+      <path class="tail" d="M36 116 C 12 122 -12 112 -14 92 C -15 76 0 68 10 76 C 18 82 20 98 34 104 Z" fill="#ece8df"/>
+      <path d="M-14 92 C -15 76 0 68 10 76 C 2 76 -8 84 -8 94 Z" fill="#ffffff"/>
+      <g class="body">
+        <ellipse cx="40" cy="104" rx="18" ry="13" fill="#d6d0c4"/>
+        <path d="M29 116 C 20 92 27 64 46 57 C 61 51 75 60 77 77 C 79 95 72 108 64 116 Z" fill="#ece8df"/>
+        <path d="M58 62 C 70 65 76 79 72 96 C 69 104 63 106 60 100 C 55 86 52 70 58 62 Z" fill="#ffffff"/>
+        <rect x="59" y="92" width="8" height="24" rx="4" fill="#c9c2b5"/>
+        <rect x="67" y="94" width="7" height="22" rx="3.5" fill="#b9b2a5"/>
+        <path d="M34 66 C 50 58 70 62 76 80" stroke="url(#cgRim)" stroke-width="6" fill="none" stroke-linecap="round" class="rim"/>
+      </g>
+      <g class="head">
+        <path class="ear e1" d="M49 34 Q 46 18 54 14 Q 62 22 61 30 Z" fill="#ddd7cb"/>
+        <path d="M51 31 Q 50 22 54 19 Q 58 24 58 30 Z" fill="#a39c90"/>
+        <path class="ear e2" d="M60 29 Q 62 13 70 12 Q 75 22 73 30 Z" fill="#ece8df"/>
+        <path d="M62 28 Q 64 18 69 17 Q 71 23 70 29 Z" fill="#a39c90"/>
+        <circle cx="62" cy="44" r="17.5" fill="#ece8df"/>
+        <path d="M69 37 Q 83 42 92 47 Q 89 51 84 52 Q 75 55 67 53 Z" fill="#ece8df"/>
+        <path d="M63 48 Q 78 55 91 50 Q 86 58 73 58 Q 62 57 58 51 Z" fill="#ffffff"/>
+        <circle cx="91" cy="48" r="2.7" fill="#2a2623"/>
+        <path class="sleepy" d="M70 41 Q 73 43.5 76 41" stroke="#2a2623" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="zz" fill="#a6a39a" font-size="10" font-weight="700"><text x="74" y="16" transform="scale(-1 1) translate(-148 0)">z</text></g>
+    </g>
+  </g>
+
+  <!-- 모닥불 -->
+  <g class="fire" role="button" tabindex="0" aria-label="모닥불">
+    <circle cx="180" cy="128" r="34" fill="transparent"/>
+    <g class="sparks" fill="#ffc46b">
+      <circle cx="176" cy="112" r="1.6" style="--sx:-10px"/><circle cx="184" cy="110" r="1.3" style="--sx:8px"/><circle cx="180" cy="114" r="1.1" style="--sx:-3px"/>
+      <circle cx="172" cy="116" r="1.2" style="--sx:-16px"/><circle cx="189" cy="115" r="1.4" style="--sx:14px"/><circle cx="181" cy="108" r="1" style="--sx:4px"/>
+    </g>
+    <path class="fl f1" d="M180 92 C 198 110 206 126 199 140 C 194 149 166 149 161 140 C 154 126 164 112 180 92 Z" fill="#d97757"/>
+    <path class="fl f2" d="M181 104 C 194 118 198 130 193 140 C 189 147 171 147 167 140 C 162 130 170 118 181 104 Z" fill="#f2a05c"/>
+    <path class="fl f3" d="M180 116 C 188 125 190 133 187 140 C 184 145 176 145 173 140 C 170 133 174 124 180 116 Z" fill="#ffe09a"/>
+    <rect x="152" y="140" width="56" height="9" rx="4.5" fill="#6b4a33" transform="rotate(-14 180 144)"/>
+    <rect x="152" y="140" width="56" height="9" rx="4.5" fill="#5a3d2a" transform="rotate(14 180 144)"/>
+    <circle cx="157" cy="150" r="3.2" fill="#55524c"/><circle cx="204" cy="150" r="3" fill="#4a4843"/>
+  </g>
+</svg>
+</div>
+
     <div class="rlist" id="rlist"></div>
     <p class="rempty" id="rempty">아직 대화방이 없어요.<br>아래에서 친구를 초대해보세요.</p>
     <div class="ractions"><button class="btn pri" id="inviteBtn">친구 초대하기</button><button class="btn" id="joinBtn">코드로 참여</button></div>
@@ -1058,6 +1192,17 @@ function removeRow(row,it,r){
   setTimeout(async()=>{ROOMS=ROOMS.filter(x=>x.id!==r.id);try{await B.leave(r.id);toast(other?'대화방을 나갔어요':'삭제했어요')}catch(e){console.warn(e);toast('지우지 못했어요 ('+(e.code||'')+')')}if(!ROOM)renderRooms()},520);
 }
 
+
+/* 모닥불 장면: 여우를 누르면 폴짝, 불을 누르면 화르륵 */
+{
+  const camp=$('#camp');
+  camp.querySelectorAll('.fox').forEach(f=>f.addEventListener('click',()=>{f.classList.remove('jump');void f.getBoundingClientRect();f.classList.add('jump');playPop(true);setTimeout(()=>f.classList.remove('jump'),650)}));
+  const fire=camp.querySelector('.fire'),sp=camp.querySelector('.sparks');
+  const flare=()=>{fire.classList.remove('flare');void fire.getBoundingClientRect();fire.classList.add('flare');playPop(false);
+    for(let k=0;k<10;k++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',R(170,190));c.setAttribute('cy',R(104,118));c.setAttribute('r',R(.8,1.8));c.setAttribute('class','burst');c.style.setProperty('--sx',R(-26,26)+'px');c.style.animationDelay=R(0,.25)+'s';sp.append(c);setTimeout(()=>c.remove(),1400)}
+    setTimeout(()=>fire.classList.remove('flare'),750)};
+  fire.addEventListener('click',flare);fire.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flare()}});
+}
 /* 대화방(방울 화면)에서 오른쪽으로 밀면 목록으로 돌아감 — 손가락을 따라 움직임 */
 {
   const chatEl=$('#scr-chat'),roomsEl=$('#scr-rooms'),appEl=$('.app');let bs=null;
